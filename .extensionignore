@@ -1,0 +1,17 @@
+# VCS and local development metadata
+.git/
+.specify-dev/
+
+# Editor files
+.idea/
+.vscode/
+.DS_Store
+
+# Runtime/test caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Packaging output
+dist/
+*.zip
