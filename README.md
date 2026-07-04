@@ -29,7 +29,13 @@ The extension declares these hooks:
 
 ## Installation
 
-From a Spec Kit project:
+From a Spec Kit project, install the release archive:
+
+```bash
+specify extension add orchestration-task-context-management --from https://github.com/benizzio/spec-kit-orchestration-task-context-management/archive/refs/tags/v0.0.0.zip
+```
+
+For local development, install from a checkout:
 
 ```bash
 specify extension add --dev /path/to/spec-kit-orchestration-task-context-management
@@ -51,6 +57,12 @@ Then start implementation normally:
 
 If the ledger is missing or stale, the pre-implement validation hook stops and tells you to refresh the task file with `prepare`.
 
+See `docs/usage.md` for optional arguments and refresh guidance.
+
+## Configuration
+
+No configuration file is required. The extension derives its behavior from the active feature `tasks.md` and available Spec Kit artifacts in the feature directory.
+
 ## Safety Model
 
 - Edits only `specs/<feature>/tasks.md`.
@@ -58,6 +70,16 @@ If the ledger is missing or stale, the pre-implement validation hook stops and t
 - Preserves existing task IDs, descriptions, checkbox states, bugfix notes, and user-story phases.
 - Replaces only generated orchestration sections when refreshing.
 - Refuses to continue when task IDs are duplicated, placeholders remain, or the ledger cannot cover every task exactly once.
+
+## Troubleshooting
+
+- If validation reports a stale ledger, rerun `/speckit.orchestration-task-context-management.prepare`, then rerun `/speckit.orchestration-task-context-management.validate`.
+- If `prepare` refuses to write, fix the reported task ID, placeholder, or ambiguous feature-directory issue first.
+- If a subagent needs paths outside a ledger unit, stop and refresh the ledger instead of broadening scope manually.
+
+## Support
+
+File issues at `https://github.com/benizzio/spec-kit-orchestration-task-context-management/issues`.
 
 ## Version
 
