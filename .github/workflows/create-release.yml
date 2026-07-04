@@ -1,0 +1,83 @@
+name: Create GitHub Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release"
+        required: true
+      title:
+        description: "Release title"
+        required: true
+      notes:
+        description: "Release notes"
+        required: true
+      prerelease:
+        description: "Mark as prerelease"
+        required: true
+        default: "false"
+
+permissions:
+  contents: write
+
+jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create or update release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+          NOTES: ${{ inputs.notes }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.error
+          import urllib.request
+
+          token = os.environ["GITHUB_TOKEN"]
+          repository = os.environ["REPOSITORY"]
+          tag = os.environ["TAG"]
+          payload = {
+              "tag_name": tag,
+              "name": os.environ["TITLE"],
+              "body": os.environ["NOTES"],
+              "draft": False,
+              "prerelease": os.environ["PRERELEASE"].lower() == "true",
+          }
+
+          def request(method, url, data=None):
+              body = json.dumps(data).encode() if data is not None else None
+              req = urllib.request.Request(
+                  url,
+                  data=body,
+                  method=method,
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "Authorization": f"Bearer {token}",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                  },
+              )
+              with urllib.request.urlopen(req) as response:
+                  return json.loads(response.read().decode())
+
+          releases_url = f"https://api.github.com/repos/{repository}/releases"
+          try:
+              release = request("POST", releases_url, payload)
+          except urllib.error.HTTPError as error:
+              if error.code != 422:
+                  sys.stderr.write(error.read().decode())
+                  raise
+              existing = request(
+                  "GET",
+                  f"https://api.github.com/repos/{repository}/releases/tags/{tag}",
+              )
+              release = request("PATCH", existing["url"], payload)
+
+          print(release["html_url"])
+          PY
