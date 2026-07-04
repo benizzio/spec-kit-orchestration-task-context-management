@@ -48,7 +48,7 @@ Validate all of the following:
 5. Every task ID referenced by the ledger exists in the checklist.
 6. No ledger row references duplicate task IDs.
 7. Work-unit IDs are sequential as `WU01`, `WU02`, and so on.
-8. Every prerequisite references `None`, an earlier `WU##`, or an explicitly understandable phrase involving earlier work units.
+8. Every prerequisite is `None` or references only earlier `WU##` work units.
 9. No prerequisite references a later or missing work unit.
 10. Every ledger row has non-empty phase, tasks, atomic scope, required handoff sources, and parent verification cells.
 11. Test-classified units appear before implementation-classified units for the same user story or behavior.
@@ -67,7 +67,7 @@ Report the ledger as stale if any of these are true:
 - a ledger task ID no longer exists in the checklist
 - a task ID appears in more than one work unit
 - a work unit has an empty parent verification cell
-- a prerequisite references a missing or later work unit
+- a prerequisite is not `None` and contains anything other than earlier `WU##` references
 - the file contains more than one orchestration process or ledger table
 
 ## Report
